@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pendaftaran Turnamen Futsal 3v3 HUT RI ke-81 RT 09 🇮🇩⚽</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0; padding: 25px 15px;
+      min-height: 100vh;
+      display: flex; justify-content: center; align-items: center;
+      background: linear-gradient(135deg, #d63031 0%, #e84118 40%, #f5f6fa 100%);
+      background-attachment: fixed;
+      color: #333;
+    }
+    .card {
+      background: #ffffff;
+      padding: 32px 25px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(214, 48, 49, 0.3);
+      max-width: 520px;
+      width: 100%;
+      position: relative;
+      border-top: 8px solid #d63031;
+    }
+    .header-tag { text-align: center; margin-bottom: 15px; }
+    .badge-ri {
+      background: linear-gradient(45deg, #d63031, #eb4d4b);
+      color: white;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      display: inline-block;
+      box-shadow: 0 4px 10px rgba(214, 48, 49, 0.3);
+    }
+    h2 { text-align: center; color: #d63031; margin: 8px 0 4px 0; font-size: 1.6rem; font-weight: 800; }
+    p.subtitle { text-align: center; color: #666; font-size: 0.92rem; margin-bottom: 25px; line-height: 1.4; }
+    
+    .form-group { margin-bottom: 16px; text-align: left; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; color: #2c3e50; font-size: 0.9rem; }
+    input {
+      width: 100%; padding: 12px 14px;
+      border: 1.5px solid #ddd; border-radius: 10px;
+      font-size: 0.95rem; transition: all 0.3s ease;
+    }
+    input:focus {
+      border-color: #d63031; outline: none;
+      box-shadow: 0 0 0 3px rgba(214, 48, 49, 0.15);
+    }
+    
+    .players-box {
+      background: #fff5f5;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px dashed #eb4d4b;
+      margin-bottom: 20px;
+    }
+    .players-box-title {
+      font-weight: 700;
+      color: #d63031;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+    .player-input { margin-bottom: 10px; }
+    .player-input:last-child { margin-bottom: 0; }
+    
+    .btn-submit {
+      width: 100%; background: linear-gradient(135deg, #25d366, #128c7e);
+      color: white; border: none;
+      padding: 14px; font-size: 1.05rem; font-weight: bold; border-radius: 30px;
+      cursor: pointer; transition: all 0.3s ease;
+      box-shadow: 0 6px 18px rgba(37, 211, 102, 0.4);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(37, 211, 102, 0.5);
+    }
+    .footer-note { text-align: center; font-size: 0.8rem; color: #888; margin-top: 15px; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="header-tag">
+      <span class="badge-ri">🇮🇩 HUT RI KE-81 🇲🇨</span>
+    </div>
+    <h2>⚽ TURNAMEN FUTSAL 3v3</h2>
+    <p class="subtitle">Semangat Kemerdekaan RT 09<br>Isi form untuk langsung terhubung ke WA Panitia!</p>
+
+    <form id="futsalForm" onsubmit="sendToWhatsApp(event)">
+      <div class="form-group">
+        <label for="teamName">Nama Tim / Murni RT 09</label>
+        <input type="text" id="teamName" required placeholder="Contoh: Merdeka FC / RT 09 A">
+      </div>
+
+      <div class="form-group">
+        <label for="captainName">Nama Kapten Tim</label>
+        <input type="text" id="captainName" required placeholder="Nama Lengkap Kapten">
+      </div>
+
+      <div class="form-group">
+        <label for="phone">No. WhatsApp Kapten (Aktif)</label>
+        <input type="tel" id="phone" required placeholder="08xxxxxxxxxx">
+      </div>
+
+      <div class="players-box">
+        <div class="players-box-title">🏃‍♂️ Anggota Tim (Wajib 3 Pemain):</div>
+        <div class="player-input">
+          <input type="text" id="player1" required placeholder="Pemain 1 (Kapten)">
+        </div>
+        <div class="player-input">
+          <input type="text" id="player2" required placeholder="Pemain 2">
+        </div>
+        <div class="player-input">
+          <input type="text" id="player3" required placeholder="Pemain 3">
+        </div>
+        <div class="player-input" style="margin-top: 12px;">
+          <input type="text" id="playerSub" placeholder="Pemain Cadangan (Opsional)">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">
+        <span>Daftar via WhatsApp</span> 📲
+      </button>
+    </form>
+
+    <div class="footer-note">
+      Panitia Pelaksana HUT RI 81 — Karang Taruna RT 09
+    </div>
+  </div>
+
+  <!-- Confetti JS CDN via HTTPS -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+  <script>
+    function sendToWhatsApp(event) {
+      event.preventDefault();
+
+      // Pesta Confetti Merah-Putih
+      confetti({
+        particleCount: 100,
+        spread: 80,
+        origin: { y: 0.6 },
+        colors: ['#d63031', '#ffffff', '#ff7675']
+      });
+
+      // Nomor WA Panitia dalam format internasional tanpa tanda +
+      const noPanitia = "6289652825366";
+
+      // Mengambil Nilai dari Form
+      const teamName = document.getElementById('teamName').value;
+      const captainName = document.getElementById('captainName').value;
+      const phone = document.getElementById('phone').value;
+      const p1 = document.getElementById('player1').value;
+      const p2 = document.getElementById('player2').value;
+      const p3 = document.getElementById('player3').value;
+      const pSub = document.getElementById('playerSub').value || "-";
+
+      // Menyusun Format Pesan Teks WhatsApp
+      const message = `*PENDAFTARAN TURNAMEN FUTSAL 3v3 HUT RI-81 RT 09*%0A%0A` +
+                      `*Nama Tim:* ${teamName}%0A` +
+                      `*Nama Kapten:* ${captainName}%0A` +
+                      `*No. WA Kapten:* ${phone}%0A%0A` +
+                      `*Daftar Pemain:*%0A` +
+                      `1. ${p1} (Kapten)%0A` +
+                      `2. ${p2}%0A` +
+                      `3. ${p3}%0A` +
+                      `*Cadangan:* ${pSub}%0A%0A` +
+                      `Mohon dikonfirmasi panitia, terima kasih! 🇲🇨⚽`;
+
+      // Mengarahkan ke Tautan HTTPS WhatsApp
+      const waUrl = `https://wa.me/${noPanitia}?text=${message}`;
+
+      // Buka di tab baru / WhatsApp App setelah jeda confetti pendek
+      setTimeout(() => {
+        window.open(waUrl, '_blank');
+      }, 500);
+    }
+  </script>
+
+</body>
+</html>
