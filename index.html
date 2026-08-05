@@ -7,6 +7,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- Library Barcode generator -->
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <!-- Firebase SDK Compat -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
     body {
@@ -30,7 +34,7 @@
     }
     .header {
       background: #fff0f1;
-      padding: 20px;
+      padding: 15px 20px;
       text-align: center;
       border-bottom: 2px dashed #ff7675;
     }
@@ -43,12 +47,20 @@
       font-weight: 700;
       letter-spacing: 1px;
     }
-    h1 { font-size: 1.3rem; color: #d63031; margin-top: 8px; font-weight: 800; }
-    p.sub { font-size: 0.8rem; color: #666; margin-top: 4px; }
+    h1 { font-size: 1.2rem; color: #d63031; margin-top: 6px; font-weight: 800; }
+    .wib-clock {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #2f3640;
+      background: #dfe6e9;
+      padding: 4px 10px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-top: 6px;
+    }
 
     .content { padding: 20px; }
 
-    /* Indicator Kuota */
     .quota-info {
       background: #ffeaa7;
       color: #d63031;
@@ -61,7 +73,6 @@
       margin-bottom: 12px;
     }
 
-    /* Form Peserta */
     .form-group { margin-bottom: 15px; }
     label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px; color: #444; }
     input[type="text"], input[type="password"] {
@@ -84,7 +95,6 @@
       cursor: not-allowed;
     }
 
-    /* Kartu Kupon */
     .coupon-card {
       background: #fdf2f2;
       border: 2px solid #ff7675;
@@ -103,7 +113,6 @@
       margin-bottom: 15px;
     }
 
-    /* Kotak Angka Peserta */
     .num-box {
       background: white;
       border: 2px solid #ff7675;
@@ -117,11 +126,8 @@
       user-select: none;
       transition: all 0.2s ease;
     }
-    .num-box:active {
-      transform: scale(0.92);
-    }
+    .num-box:active { transform: scale(0.92); }
 
-    /* Angka yang tervalidasi hijau */
     .num-box.called {
       background: #2ed573 !important;
       color: #ffffff !important;
@@ -132,7 +138,6 @@
     .barcode-container { margin-top: 10px; background: white; padding: 10px; border-radius: 8px; display: inline-block; }
     .barcode-container svg { max-width: 100%; height: 50px; }
 
-    /* Navigasi Panitia */
     .panitia-nav {
       text-align: center;
       margin-top: 20px;
@@ -142,7 +147,6 @@
     .link-panitia { color: #888; font-size: 0.8rem; cursor: pointer; text-decoration: underline; }
     .link-panitia:hover { color: #d63031; }
 
-    /* Dashboard Panitia */
     .panitia-section { display: none; }
     .panitia-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
     .panitia-header h2 { font-size: 1.1rem; color: #d63031; }
@@ -177,7 +181,7 @@
     }
     .info-panitia { font-size: 0.75rem; color: #666; text-align: center; margin-top: 10px; }
 
-    /* POPUP / MODAL PEMENANG (GIF & UCAPAN SELAMAT) */
+    /* POPUP MODAL PEMENANG */
     .winner-modal {
       display: none;
       position: fixed;
@@ -209,17 +213,8 @@
       border-radius: 16px;
       margin-bottom: 15px;
     }
-    .winner-content h2 {
-      color: #d63031;
-      font-size: 1.4rem;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-    .winner-content p {
-      font-size: 0.9rem;
-      color: #444;
-      line-height: 1.4;
-    }
+    .winner-content h2 { color: #d63031; font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
+    .winner-content p { font-size: 0.9rem; color: #444; line-height: 1.4; }
     .winner-alert {
       background: #ffeaa7;
       border: 2px dashed #fdcb6e;
@@ -238,8 +233,8 @@
   <!-- HEADER -->
   <div class="header">
     <span class="badge-ri">🇮🇩 HUT RI KEMERDEKAAN KE-81 🇲🇨</span>
-    <h1> DOORPRIZE RT 09</h1>
-    <p class="sub">Sistem Kupon Digital & Papan Undian Resmi</p>
+    <h1>DOORPRIZE RT 09</h1>
+    <div id="wibClock" class="wib-clock">🕒 Memuat Waktu WIB...</div>
   </div>
 
   <div class="content">
@@ -284,7 +279,7 @@
         <h2>Papan Angka Keluar (1-99)</h2>
         <button class="btn-back" onclick="backToHome()">Keluar</button>
       </div>
-      <p class="info-panitia" style="margin-bottom: 8px;">Klik angka di bawah untuk menandai angka yang sudah keluar (Berubah Hijau).</p>
+      <p class="info-panitia" style="margin-bottom: 8px;">Klik angka di bawah. Perubahan akan langsung tersinkron ke semua device peserta detik itu juga!</p>
       
       <div class="master-grid" id="masterGrid">
         <!-- Grid angka 1-99 dibentuk via JS -->
@@ -295,26 +290,66 @@
   </div>
 </div>
 
-<!-- POPUP MODAL PEMENANG (GIF & NOTIFIKASI PANITIA) -->
+<!-- POPUP MODAL PEMENANG -->
 <div id="winnerModal" class="winner-modal">
   <div class="winner-content">
-    <img src="https://media2.giphy.com/media/v1.Y2lkPTZjMDliOTUyaDlnb2thM2J1OHNydzY2OXFhd25pYzB3NHg2NzNkczJmY2ZnMHpvdyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Y39pGbofrbvN9TzcDC/giphy.gif" alt="Selamat Menang!" class="winner-gif">
-    <h2>🎉 SELAMAT! BINGO! 🎉</h2>
+    <img src="https://media2.giphy.com/media/v1.Y2lkPTZjMDliOTUyaXJ0Z2t3ZGx5bjAzYmU1cGRmcXNmZTN6bjA4aWxpZXdwb3d4OHVxYyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Y39pGbofrbvN9TzcDC/giphy.gif" alt="Selamat Menang!" class="winner-gif">
+    <h2>🎉 SELAMAT! SAWIT! 🎉</h2>
     <p id="winnerMsg">Kupon Anda telah lengkap!</p>
     <div class="winner-alert">
-      👉 <strong>TUNJUKKAN LAYAR INI & BARCODE ANDA SEGERA KE PANITIA UNTUK KLAIM HADIAH!</strong>
+      👉 <strong>TUNJUKKAN LAYAR INI & BARCODE ANDA SEGERA KE PANITIA!</strong>
     </div>
     <button class="btn-main" onclick="closeWinnerModal()" style="margin-top: 15px; background: #2ed573;">Tutup Notifikasi</button>
   </div>
 </div>
 
 <script>
-  // Load Awal
+  // =========================================================================
+  // TEMPELKAN KODE FIREBASE CONFIG ANDA DI SINI (Ganti teks di bawah ini)
+  // =========================================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyC5YW3Z8UJpqZDDQBQTwP4yGvPgglYrQ4M",
+  authDomain: "undian-rt09.firebaseapp.com",
+  projectId: "undian-rt09",
+  storageBucket: "undian-rt09.firebasestorage.app",
+  messagingSenderId: "495290118970",
+  appId: "1:495290118970:web:fe3041d1983a85b21f5603",
+  measurementId: "G-0Q2DN89WDQ"
+  };
+  // =========================================================================
+
+  // Inisialisasi Firebase
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  let globalCalledNumbers = [];
+
+  // Sinkronisasi Real-Time dari Database Cloud
+  db.ref('rt09_called_numbers').on('value', (snapshot) => {
+    globalCalledNumbers = snapshot.val() || [];
+    renderUserCoupons();
+    if(document.getElementById('dashboard-panitia-section').style.display === 'block') {
+      buildMasterGrid();
+    }
+  });
+
+  // Jam WIB
+  function updateWIBClock() {
+    try {
+      const options = { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+      const timeString = new Intl.DateTimeFormat('id-ID', options).format(new Date());
+      document.getElementById('wibClock').innerText = `🕒 WIB: ${timeString}`;
+    } catch(e) {
+      document.getElementById('wibClock').innerText = `🕒 WIB Server Aktif`;
+    }
+  }
+  setInterval(updateWIBClock, 1000);
+  updateWIBClock();
+
   document.addEventListener('DOMContentLoaded', () => {
     renderUserCoupons();
   });
 
-  // Render Daftar Kupon Peserta
   function renderUserCoupons() {
     let userCoupons = JSON.parse(localStorage.getItem('rt09_user_coupons')) || [];
     
@@ -329,20 +364,23 @@
       card.className = 'coupon-card';
 
       let numBoxesHtml = coupon.numbers.map(num => {
+        let isCalledByPanitia = globalCalledNumbers.includes(num);
         let isChecked = (coupon.checkedNumbers || []).includes(num);
+        let isGreen = isCalledByPanitia || isChecked;
         let formattedNum = num < 10 ? '0' + num : num;
-        return `<div class="num-box ${isChecked ? 'called' : ''}" onclick="clickParticipantNumber(${couponIndex}, ${num})">${formattedNum}</div>`;
+
+        return `<div class="num-box ${isGreen ? 'called' : ''}" onclick="clickParticipantNumber(${couponIndex}, ${num})">${formattedNum}</div>`;
       }).join('');
 
       card.innerHTML = `
         <div class="coupon-title">KUPON UNDIAN RT 09 #${couponIndex + 1}</div>
         <div class="coupon-owner">Pemilik: ${coupon.name}</div>
-        <p style="font-size: 0.75rem; color: #777; margin-bottom: 8px;">Klik angka di bawah jika panitia menyebutkannya:</p>
+        <p style="font-size: 0.75rem; color: #777; margin-bottom: 8px;">Klik kotak angka di bawah:</p>
         <div class="number-grid">${numBoxesHtml}</div>
         <div class="barcode-container">
           <svg id="barcode-${couponIndex}"></svg>
         </div>
-        <p style="font-size: 0.7rem; color: #888; margin-top: 5px;">Tunjukkan barcode & kupon ini saat pengundian!</p>
+        <p style="font-size: 0.7rem; color: #888; margin-top: 5px;">Tunjukkan barcode & kupon ini ke panitia!</p>
       `;
 
       container.appendChild(card);
@@ -369,14 +407,11 @@
     }
   }
 
-  // FUNGSI KLIK ANGKA OLEH PESERTA
   function clickParticipantNumber(couponIndex, num) {
-    let calledNumbers = JSON.parse(localStorage.getItem('rt09_called_numbers')) || [];
     let formattedNum = num < 10 ? '0' + num : num;
 
-    // Cek apakah angka tersebut sudah diklik/dikeluarkan oleh panitia
-    if (!calledNumbers.includes(num)) {
-      alert(`⚠️ Angka ${formattedNum} BELUM KELUAR!\nPanitia belum menandai angka ini di papan pengundian.`);
+    if (!globalCalledNumbers.includes(num)) {
+      alert(`⚠️ Angka ${formattedNum} BELUM KELUAR!\nPanitia belum mengetuk angka ini di papan undian pusat.`);
       return;
     }
 
@@ -389,30 +424,23 @@
 
     let newlyCompleted = false;
 
-    // Toggle angka
-    if (coupon.checkedNumbers.includes(num)) {
-      coupon.checkedNumbers = coupon.checkedNumbers.filter(n => n !== num);
-    } else {
+    if (!coupon.checkedNumbers.includes(num)) {
       coupon.checkedNumbers.push(num);
-      // Cek jika seluruh 10 angka sudah tercentang
       if (coupon.checkedNumbers.length === coupon.numbers.length) {
         newlyCompleted = true;
       }
     }
 
-    // Simpan ke LocalStorage dan refresh tampilan
     localStorage.setItem('rt09_user_coupons', JSON.stringify(userCoupons));
     renderUserCoupons();
 
-    // Tampilkan Pop-Up Jika Lengkap 10 Angka
     if (newlyCompleted) {
       showWinnerModal(coupon.name, couponIndex + 1);
     }
   }
 
-  // FUNGSI POP-UP PEMENANG
   function showWinnerModal(ownerName, couponNo) {
-    document.getElementById('winnerMsg').innerHTML = `Selamat kepada <strong>${ownerName}</strong>!<br>Semua 10 angka pada <strong>KUPON #${couponNo}</strong> Anda telah keluar!`;
+    document.getElementById('winnerMsg').innerHTML = `Selamat kepada <strong>${ownerName}</strong>!<br>Semua angka pada <strong>KUPON #${couponNo}</strong> Anda telah sah!`;
     document.getElementById('winnerModal').style.display = 'flex';
   }
 
@@ -420,7 +448,6 @@
     document.getElementById('winnerModal').style.display = 'none';
   }
 
-  // Generate Kupon Baru
   function generateCoupon() {
     let userCoupons = JSON.parse(localStorage.getItem('rt09_user_coupons')) || [];
     
@@ -457,7 +484,6 @@
     renderUserCoupons();
   }
 
-  // Navigasi
   function openLoginPanitia() {
     document.getElementById('participant-section').style.display = 'none';
     document.getElementById('login-panitia-section').style.display = 'block';
@@ -483,12 +509,9 @@
     }
   }
 
-  // Dashboard Panitia
   function buildMasterGrid() {
     const masterGrid = document.getElementById('masterGrid');
     masterGrid.innerHTML = "";
-    
-    let calledNumbers = JSON.parse(localStorage.getItem('rt09_called_numbers')) || [];
 
     for(let i = 1; i <= 99; i++) {
       let div = document.createElement('div');
@@ -496,22 +519,22 @@
       div.innerText = i < 10 ? '0' + i : i;
       div.dataset.num = i;
 
-      if(calledNumbers.includes(i)) {
+      if(globalCalledNumbers.includes(i)) {
         div.classList.add('called');
       }
 
       div.addEventListener('click', function() {
         let num = parseInt(this.dataset.num);
-        let stored = JSON.parse(localStorage.getItem('rt09_called_numbers')) || [];
-        
-        if(this.classList.contains('called')) {
-          this.classList.remove('called');
-          stored = stored.filter(item => item !== num);
+        let updatedNumbers = [...globalCalledNumbers];
+
+        if(updatedNumbers.includes(num)) {
+          updatedNumbers = updatedNumbers.filter(item => item !== num);
         } else {
-          this.classList.add('called');
-          if(!stored.includes(num)) stored.push(num);
+          updatedNumbers.push(num);
         }
-        localStorage.setItem('rt09_called_numbers', JSON.stringify(stored));
+
+        // Kirim perubahan langsung ke Firebase
+        db.ref('rt09_called_numbers').set(updatedNumbers);
       });
 
       masterGrid.appendChild(div);
@@ -520,8 +543,7 @@
 
   function resetCalledNumbers() {
     if(confirm("Yakin ingin mereset semua angka yang sudah keluar?")) {
-      localStorage.removeItem('rt09_called_numbers');
-      buildMasterGrid();
+      db.ref('rt09_called_numbers').set([]);
     }
   }
 </script>
