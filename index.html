@@ -304,20 +304,17 @@
 </div>
 
 <script>
-  // =========================================================================
-  // TEMPELKAN KODE FIREBASE CONFIG ANDA DI SINI (Ganti teks di bawah ini)
-  // =========================================================================
+  // Konfigurasi Firebase Realtime Database
   const firebaseConfig = {
-  apiKey: "AIzaSyC5YW3Z8UJpqZDDQBQTwP4yGvPgglYrQ4M",
-  authDomain: "undian-rt09.firebaseapp.com",
-  databaseURL: "https://undian-rt09-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "undian-rt09",
-  storageBucket: "undian-rt09.firebasestorage.app",
-  messagingSenderId: "495290118970",
-  appId: "1:495290118970:web:fe3041d1983a85b21f5603",
-  measurementId: "G-0Q2DN89WDQ"
+    apiKey: "AIzaSyC5YW3Z8UJpqZDDQBQTwP4yGvPgglYrQ4M",
+    authDomain: "undian-rt09.firebaseapp.com",
+    databaseURL: "https://undian-rt09-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "undian-rt09",
+    storageBucket: "undian-rt09.firebasestorage.app",
+    messagingSenderId: "495290118970",
+    appId: "1:495290118970:web:fe3041d1983a85b21f5603",
+    measurementId: "G-0Q2DN89WDQ"
   };
-  // =========================================================================
 
   // Inisialisasi Firebase
   firebase.initializeApp(firebaseConfig);
@@ -364,10 +361,17 @@
       let card = document.createElement('div');
       card.className = 'coupon-card';
 
+      // Hanya jadikan hijau jika angka sudah dicentang peserta DAN angka tersebut sah di panggil panitia
+      let validChecked = (coupon.checkedNumbers || []).filter(num => globalCalledNumbers.includes(num));
+      
+      // Update data tersimpan jika panitia sempat mereset/membatalkan angka
+      if (coupon.checkedNumbers && coupon.checkedNumbers.length !== validChecked.length) {
+        coupon.checkedNumbers = validChecked;
+        localStorage.setItem('rt09_user_coupons', JSON.stringify(userCoupons));
+      }
+
       let numBoxesHtml = coupon.numbers.map(num => {
-        let isCalledByPanitia = globalCalledNumbers.includes(num);
-        let isChecked = (coupon.checkedNumbers || []).includes(num);
-        let isGreen = isCalledByPanitia || isChecked;
+        let isGreen = validChecked.includes(num);
         let formattedNum = num < 10 ? '0' + num : num;
 
         return `<div class="num-box ${isGreen ? 'called' : ''}" onclick="clickParticipantNumber(${couponIndex}, ${num})">${formattedNum}</div>`;
@@ -376,7 +380,7 @@
       card.innerHTML = `
         <div class="coupon-title">KUPON UNDIAN RT 09 #${couponIndex + 1}</div>
         <div class="coupon-owner">Pemilik: ${coupon.name}</div>
-        <p style="font-size: 0.75rem; color: #777; margin-bottom: 8px;">Klik kotak angka di bawah:</p>
+        <p style="font-size: 0.75rem; color: #777; margin-bottom: 8px;">Klik kotak angka jika angka sudah dipanggil panitia:</p>
         <div class="number-grid">${numBoxesHtml}</div>
         <div class="barcode-container">
           <svg id="barcode-${couponIndex}"></svg>
@@ -411,6 +415,7 @@
   function clickParticipantNumber(couponIndex, num) {
     let formattedNum = num < 10 ? '0' + num : num;
 
+    // Verifikasi apakah angka sudah dipanggil panitia
     if (!globalCalledNumbers.includes(num)) {
       alert(`⚠️ Angka ${formattedNum} BELUM KELUAR!\nPanitia belum mengetuk angka ini di papan undian pusat.`);
       return;
@@ -425,9 +430,13 @@
 
     let newlyCompleted = false;
 
+    // Tambah angka jika belum dicentang oleh peserta
     if (!coupon.checkedNumbers.includes(num)) {
       coupon.checkedNumbers.push(num);
-      if (coupon.checkedNumbers.length === coupon.numbers.length) {
+      
+      // Cek apakah seluruh angka pada kupon (10 angka) sudah dicentang seluruhnya
+      let isAllCompleted = coupon.numbers.every(n => coupon.checkedNumbers.includes(n));
+      if (isAllCompleted) {
         newlyCompleted = true;
       }
     }
@@ -435,6 +444,7 @@
     localStorage.setItem('rt09_user_coupons', JSON.stringify(userCoupons));
     renderUserCoupons();
 
+    // Tampilkan modal pemenang jika semua angka di kupon sudah terisi
     if (newlyCompleted) {
       showWinnerModal(coupon.name, couponIndex + 1);
     }
