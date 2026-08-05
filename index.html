@@ -3,297 +3,528 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HUT RI 81 - RT 09</title>
+  <title>Kupon Undian RT 09 - HUT RI ke-81 🇮🇩</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Library Barcode generator -->
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
   <style>
-    :root {
-      --merah: #d32f2f;
-      --putih: #ffffff;
-      --hijau: #2e7d32;
-      --abu: #f4f4f4;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: var(--abu);
-      margin: 0;
-      padding: 15px;
+      background: linear-gradient(135deg, #d63031 0%, #b71540 50%, #2f3640 100%);
+      min-height: 100vh;
       color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+      overflow: hidden;
+      position: relative;
+      border-top: 8px solid #ff4757;
     }
     .header {
-      background: linear-gradient(135deg, var(--merah) 50%, var(--putih) 50%);
+      background: #fff0f1;
       padding: 20px;
       text-align: center;
-      border-radius: 12px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-      margin-bottom: 20px;
+      border-bottom: 2px dashed #ff7675;
     }
-    .header h1 {
-      margin: 0;
-      color: #fff;
-      text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
-      font-size: 22px;
-    }
-    .header p {
-      margin: 5px 0 0;
-      color: #d32f2f;
-      font-weight: bold;
-      background: rgba(255,255,255,0.9);
-      display: inline-block;
+    .badge-ri {
+      background: #d63031;
+      color: white;
       padding: 4px 12px;
       border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
     }
-    .card {
-      background: white;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-      max-width: 500px;
-      margin: auto;
+    h1 { font-size: 1.3rem; color: #d63031; margin-top: 8px; font-weight: 800; }
+    p.sub { font-size: 0.8rem; color: #666; margin-top: 4px; }
+
+    .content { padding: 20px; }
+
+    /* Indicator Kuota */
+    .quota-info {
+      background: #ffeaa7;
+      color: #d63031;
+      border: 1px solid #fdcb6e;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
       text-align: center;
+      margin-bottom: 12px;
     }
-    .barcode-container {
-      margin: 15px 0;
+
+    /* Form Peserta */
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px; color: #444; }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 12px 14px;
+      border: 1.5px solid #ddd; border-radius: 12px;
+      font-size: 0.95rem; outline: none; transition: 0.3s;
     }
+    input:focus { border-color: #d63031; box-shadow: 0 0 0 3px rgba(214,48,49,0.15); }
+
+    .btn-main {
+      width: 100%; background: linear-gradient(135deg, #d63031, #ff4757);
+      color: white; border: none; padding: 12px; font-weight: 700;
+      border-radius: 12px; cursor: pointer; font-size: 1rem;
+      box-shadow: 0 5px 15px rgba(214,48,49,0.3); transition: 0.2s;
+    }
+    .btn-main:active { transform: scale(0.98); }
+    .btn-main:disabled {
+      background: #b2bec3 !important;
+      box-shadow: none !important;
+      cursor: not-allowed;
+    }
+
+    /* Kartu Kupon */
+    .coupon-card {
+      background: #fdf2f2;
+      border: 2px solid #ff7675;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin-top: 15px;
+    }
+    .coupon-title { font-weight: 700; color: #d63031; font-size: 1.1rem; margin-bottom: 4px; }
+    .coupon-owner { font-size: 0.9rem; color: #555; margin-bottom: 12px; font-weight: 600; }
+    
     .number-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 15px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 15px;
     }
-    .bait-box {
-      border: 2px dashed var(--merah);
+
+    /* Kotak Angka Peserta */
+    .num-box {
+      background: white;
+      border: 2px solid #ff7675;
+      color: #d63031;
+      font-weight: 800;
+      font-size: 1.1rem;
+      padding: 10px 0;
       border-radius: 8px;
-      padding: 10px;
-      background: #fff5f5;
-    }
-    .bait-title {
-      font-size: 12px;
-      font-weight: bold;
-      color: var(--merah);
-      margin-bottom: 5px;
-    }
-    .num-tag {
-      display: inline-block;
-      background: #eee;
-      padding: 4px 8px;
-      margin: 2px;
-      border-radius: 4px;
-      font-weight: bold;
-      font-size: 14px;
-    }
-    .num-tag.out {
-      background: #c8e6c9 !important;
-      color: var(--hijau) !important;
-      border: 1px solid var(--hijau);
-    }
-    .btn {
-      background: var(--merah);
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
       cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+    .num-box:active {
+      transform: scale(0.92);
+    }
+
+    /* Angka yang tervalidasi hijau */
+    .num-box.called {
+      background: #2ed573 !important;
+      color: #ffffff !important;
+      border-color: #26af5f !important;
+      box-shadow: 0 4px 10px rgba(46, 213, 115, 0.4);
+    }
+
+    .barcode-container { margin-top: 10px; background: white; padding: 10px; border-radius: 8px; display: inline-block; }
+    .barcode-container svg { max-width: 100%; height: 50px; }
+
+    /* Navigasi Panitia */
+    .panitia-nav {
+      text-align: center;
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid #eee;
+    }
+    .link-panitia { color: #888; font-size: 0.8rem; cursor: pointer; text-decoration: underline; }
+    .link-panitia:hover { color: #d63031; }
+
+    /* Dashboard Panitia */
+    .panitia-section { display: none; }
+    .panitia-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .panitia-header h2 { font-size: 1.1rem; color: #d63031; }
+    .btn-back { background: #666; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; }
+
+    .master-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding: 5px;
+      background: #f1f2f6;
+      border-radius: 10px;
+    }
+    .master-num {
+      background: white;
+      border: 1px solid #ccc;
+      text-align: center;
+      padding: 8px 0;
+      font-size: 0.85rem;
       font-weight: bold;
-      margin-top: 15px;
-      width: 100%;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.2s;
     }
-    .btn-admin {
-      background: #333;
-      margin-top: 25px;
+    .master-num.called {
+      background: #2ed573 !important;
+      color: white !important;
+      border-color: #26af5f !important;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
     }
-    /* Modal Panitia */
-    .modal {
+    .info-panitia { font-size: 0.75rem; color: #666; text-align: center; margin-top: 10px; }
+
+    /* POPUP / MODAL PEMENANG (GIF & UCAPAN SELAMAT) */
+    .winner-modal {
       display: none;
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.6);
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 9999;
       justify-content: center;
       align-items: center;
-      z-index: 99;
-    }
-    .modal-content {
-      background: white;
       padding: 20px;
-      border-radius: 12px;
-      width: 90%;
-      max-width: 500px;
-      max-height: 85vh;
-      overflow-y: auto;
     }
-    .grid-panitia {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 6px;
-      margin-top: 15px;
-    }
-    .grid-item {
-      padding: 8px 0;
-      border: 1px solid #ccc;
-      border-radius: 4px;
+    .winner-content {
+      background: #ffffff;
+      padding: 25px 20px;
+      border-radius: 24px;
       text-align: center;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-      background: #fff;
+      max-width: 380px;
+      width: 100%;
+      border: 4px solid #f1c40f;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
-    .grid-item.green {
-      background-color: #4caf50 !important;
-      color: white !important;
-      border-color: #2e7d32;
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
     }
-    .close-btn {
-      float: right;
-      font-size: 20px;
-      cursor: pointer;
-      font-weight: bold;
+    .winner-gif {
+      width: 100%;
+      max-width: 220px;
+      border-radius: 16px;
+      margin-bottom: 15px;
+    }
+    .winner-content h2 {
+      color: #d63031;
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .winner-content p {
+      font-size: 0.9rem;
+      color: #444;
+      line-height: 1.4;
+    }
+    .winner-alert {
+      background: #ffeaa7;
+      border: 2px dashed #fdcb6e;
+      padding: 12px;
+      border-radius: 14px;
+      color: #d63031;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-top: 15px;
     }
   </style>
 </head>
 <body>
 
+<div class="container">
+  <!-- HEADER -->
   <div class="header">
-    <h1>🇲🇨 HUT RI KE-81 🇲🇨</h1>
-    <p>RT 09 REPUBLIK INDONESIA</p>
+    <span class="badge-ri">🇮🇩 HUT RI KEMERDEKAAN KE-81 🇲🇨</span>
+    <h1> DOORPRIZE RT 09</h1>
+    <p class="sub">Sistem Kupon Digital & Papan Undian Resmi</p>
   </div>
 
-  <!-- LAYAR DEPAN / PESERTA -->
-  <div class="card">
-    <h3>Kupon Undian Peserta</h3>
-    <div class="barcode-container">
-      <svg id="barcode"></svg>
-    </div>
+  <div class="content">
     
-    <div class="number-grid" id="userNumbersDisplay"></div>
+    <!-- SECTION PESERTA -->
+    <div id="participant-section">
+      <div class="quota-info" id="quotaInfo">
+        📱 Batas Perangkat: 0 / 3 Kupon Terambil
+      </div>
 
-    <button class="btn" onclick="generateNewTicket()">Acak Kupon Baru</button>
-    <button class="btn btn-admin" onclick="openPanitiaLogin()">Akses Panitia</button>
-  </div>
+      <div class="form-group">
+        <label for="participantName">Masukkan Nama Lengkap Anda:</label>
+        <input type="text" id="participantName" placeholder="Contoh: Agus jinan">
+      </div>
+      <button class="btn-main" id="btnGenerate" onclick="generateCoupon()">Ambil Kupon Undian Saya 🎟️</button>
 
-  <!-- MODAL PANITIA -->
-  <div class="modal" id="adminModal">
-    <div class="modal-content">
-      <span class="close-btn" onclick="closePanitia()">&times;</span>
-      <h3 style="color: var(--merah); margin: 0;">Panel Kontrol Panitia</h3>
-      <p style="font-size: 12px; margin-bottom: 10px;">Klik angka yang keluar untuk mengubah warna jadi hijau.</p>
-      
-      <div class="grid-panitia" id="panitiaGrid"></div>
-      
-      <button class="btn" style="background:#555; margin-top:20px;" onclick="resetDrawnNumbers()">Reset Semua Angka</button>
+      <!-- CONTAINER KUPON PESERTA -->
+      <div id="couponsContainer"></div>
+
+      <!-- LINK MASUK PANITIA -->
+      <div class="panitia-nav">
+        <span class="link-panitia" onclick="openLoginPanitia()">🔒 Khusus Panitia (Login)</span>
+      </div>
     </div>
+
+    <!-- SECTION LOGIN PANITIA -->
+    <div id="login-panitia-section" class="panitia-section">
+      <div class="panitia-header">
+        <h2>Login Akses Panitia</h2>
+        <button class="btn-back" onclick="backToHome()">Kembali</button>
+      </div>
+      <div class="form-group">
+        <label for="panitiaPassword">Password Panitia:</label>
+        <input type="password" id="panitiaPassword" placeholder="Masukkan password...">
+      </div>
+      <button class="btn-main" onclick="verifyPassword()">Masuk Dashboard</button>
+    </div>
+
+    <!-- SECTION DASHBOARD PANITIA (PAPAN UNDIAN) -->
+    <div id="dashboard-panitia-section" class="panitia-section">
+      <div class="panitia-header">
+        <h2>Papan Angka Keluar (1-99)</h2>
+        <button class="btn-back" onclick="backToHome()">Keluar</button>
+      </div>
+      <p class="info-panitia" style="margin-bottom: 8px;">Klik angka di bawah untuk menandai angka yang sudah keluar (Berubah Hijau).</p>
+      
+      <div class="master-grid" id="masterGrid">
+        <!-- Grid angka 1-99 dibentuk via JS -->
+      </div>
+      <button class="btn-main" onclick="resetCalledNumbers()" style="background: #e74c3c; margin-top: 15px; font-size: 0.85rem; padding: 8px;">Reset Semua Angka Keluar</button>
+    </div>
+
   </div>
+</div>
 
-  <script>
-    const PASSWORD_PANITIA = "Aldipersija";
-    let drawnNumbers = JSON.parse(localStorage.getItem("drawnNumbers")) || [];
-    let currentParticipantNumbers = [];
+<!-- POPUP MODAL PEMENANG (GIF & NOTIFIKASI PANITIA) -->
+<div id="winnerModal" class="winner-modal">
+  <div class="winner-content">
+    <img src="https://media.giphy.com/media/26tP3m3i0RQAJqM4E/giphy.gif" alt="Selamat Menang!" class="winner-gif">
+    <h2>🎉 SELAMAT! BINGO! 🎉</h2>
+    <p id="winnerMsg">Kupon Anda telah lengkap!</p>
+    <div class="winner-alert">
+      👉 <strong>TUNJUKKAN LAYAR INI & BARCODE ANDA SEGERA KE PANITIA UNTUK KLAIM HADIAH!</strong>
+    </div>
+    <button class="btn-main" onclick="closeWinnerModal()" style="margin-top: 15px; background: #2ed573;">Tutup Notifikasi</button>
+  </div>
+</div>
 
-    // Inisialisasi saat halaman dibuka
-    window.onload = function() {
-      generateNewTicket();
-      renderPanitiaGrid();
-    };
+<script>
+  // Load Awal
+  document.addEventListener('DOMContentLoaded', () => {
+    renderUserCoupons();
+  });
 
-    // Fungsi membuat 10 angka acak (1-99) unik & 4 Bait
-    function generateNewTicket() {
-      let nums = new Set();
-      while(nums.size < 10) {
-        nums.add(Math.floor(Math.random() * 99) + 1);
-      }
-      currentParticipantNumbers = Array.from(nums);
+  // Render Daftar Kupon Peserta
+  function renderUserCoupons() {
+    let userCoupons = JSON.parse(localStorage.getItem('rt09_user_coupons')) || [];
+    
+    const quotaInfo = document.getElementById('quotaInfo');
+    quotaInfo.innerText = `📱 Batas Perangkat: ${userCoupons.length} / 3 Kupon Terambil`;
 
-      // Generate Barcode
-      let randomId = "RT09-" + Math.floor(1000 + Math.random() * 9000);
-      JsBarcode("#barcode", randomId, {
+    const container = document.getElementById('couponsContainer');
+    container.innerHTML = "";
+
+    userCoupons.forEach((coupon, couponIndex) => {
+      let card = document.createElement('div');
+      card.className = 'coupon-card';
+
+      let numBoxesHtml = coupon.numbers.map(num => {
+        let isChecked = (coupon.checkedNumbers || []).includes(num);
+        let formattedNum = num < 10 ? '0' + num : num;
+        return `<div class="num-box ${isChecked ? 'called' : ''}" onclick="clickParticipantNumber(${couponIndex}, ${num})">${formattedNum}</div>`;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="coupon-title">KUPON UNDIAN RT 09 #${couponIndex + 1}</div>
+        <div class="coupon-owner">Pemilik: ${coupon.name}</div>
+        <p style="font-size: 0.75rem; color: #777; margin-bottom: 8px;">Klik angka di bawah jika panitia menyebutkannya:</p>
+        <div class="number-grid">${numBoxesHtml}</div>
+        <div class="barcode-container">
+          <svg id="barcode-${couponIndex}"></svg>
+        </div>
+        <p style="font-size: 0.7rem; color: #888; margin-top: 5px;">Tunjukkan barcode & kupon ini saat pengundian!</p>
+      `;
+
+      container.appendChild(card);
+
+      JsBarcode(`#barcode-${couponIndex}`, coupon.barcodeValue, {
         format: "CODE128",
-        width: 1.5,
-        height: 45,
+        lineColor: "#2f3640",
+        width: 1.8,
+        height: 40,
         displayValue: true
       });
+    });
 
-      renderUserNumbers();
+    const btn = document.getElementById('btnGenerate');
+    const input = document.getElementById('participantName');
+    if(userCoupons.length >= 3) {
+      btn.disabled = true;
+      input.disabled = true;
+      btn.innerText = 'Batas Maksimal 3 Kupon Tercapai 🚫';
+    } else {
+      btn.disabled = false;
+      input.disabled = false;
+      btn.innerText = 'Ambil Kupon Undian Saya 🎟️';
+    }
+  }
+
+  // FUNGSI KLIK ANGKA OLEH PESERTA
+  function clickParticipantNumber(couponIndex, num) {
+    let calledNumbers = JSON.parse(localStorage.getItem('rt09_called_numbers')) || [];
+    let formattedNum = num < 10 ? '0' + num : num;
+
+    // Cek apakah angka tersebut sudah diklik/dikeluarkan oleh panitia
+    if (!calledNumbers.includes(num)) {
+      alert(`⚠️ Angka ${formattedNum} BELUM KELUAR!\nPanitia belum menandai angka ini di papan pengundian.`);
+      return;
     }
 
-    // Tampilkan 10 Angka Peserta ke dalam 4 Bait
-    function renderUserNumbers() {
-      const container = document.getElementById("userNumbersDisplay");
-      container.innerHTML = "";
+    let userCoupons = JSON.parse(localStorage.getItem('rt09_user_coupons')) || [];
+    let coupon = userCoupons[couponIndex];
 
-      // Distribusi 10 angka ke 4 bait (2-3-2-3)
-      const baitStructure = [2, 3, 2, 3];
-      let startIndex = 0;
+    if (!coupon.checkedNumbers) {
+      coupon.checkedNumbers = [];
+    }
 
-      baitStructure.forEach((count, index) => {
-        let baitNums = currentParticipantNumbers.slice(startIndex, startIndex + count);
-        startIndex += count;
+    let newlyCompleted = false;
 
-        let baitBox = document.createElement("div");
-        baitBox.className = "bait-box";
+    // Toggle angka
+    if (coupon.checkedNumbers.includes(num)) {
+      coupon.checkedNumbers = coupon.checkedNumbers.filter(n => n !== num);
+    } else {
+      coupon.checkedNumbers.push(num);
+      // Cek jika seluruh 10 angka sudah tercentang
+      if (coupon.checkedNumbers.length === coupon.numbers.length) {
+        newlyCompleted = true;
+      }
+    }
+
+    // Simpan ke LocalStorage dan refresh tampilan
+    localStorage.setItem('rt09_user_coupons', JSON.stringify(userCoupons));
+    renderUserCoupons();
+
+    // Tampilkan Pop-Up Jika Lengkap 10 Angka
+    if (newlyCompleted) {
+      showWinnerModal(coupon.name, couponIndex + 1);
+    }
+  }
+
+  // FUNGSI POP-UP PEMENANG
+  function showWinnerModal(ownerName, couponNo) {
+    document.getElementById('winnerMsg').innerHTML = `Selamat kepada <strong>${ownerName}</strong>!<br>Semua 10 angka pada <strong>KUPON #${couponNo}</strong> Anda telah keluar!`;
+    document.getElementById('winnerModal').style.display = 'flex';
+  }
+
+  function closeWinnerModal() {
+    document.getElementById('winnerModal').style.display = 'none';
+  }
+
+  // Generate Kupon Baru
+  function generateCoupon() {
+    let userCoupons = JSON.parse(localStorage.getItem('rt09_user_coupons')) || [];
+    
+    if (userCoupons.length >= 3) {
+      alert("Maaf! Batas maksimal pengambilan kupon untuk perangkat ini sudah mencapai 3 kali.");
+      return;
+    }
+
+    const nameInput = document.getElementById('participantName');
+    const name = nameInput.value.trim();
+    if(!name) {
+      alert("Mohon masukkan nama lengkap Anda terlebih dahulu!");
+      return;
+    }
+
+    let numbers = [];
+    while(numbers.length < 10) {
+      let r = Math.floor(Math.random() * 99) + 1;
+      if(numbers.indexOf(r) === -1) numbers.push(r);
+    }
+    numbers.sort((a, b) => a - b);
+
+    let barcodeValue = "RT09-" + name.replace(/\s+/g, '').toUpperCase() + "-" + Math.floor(Math.random()*900+100);
+
+    userCoupons.push({
+      name: name,
+      numbers: numbers,
+      checkedNumbers: [],
+      barcodeValue: barcodeValue
+    });
+    localStorage.setItem('rt09_user_coupons', JSON.stringify(userCoupons));
+
+    nameInput.value = "";
+    renderUserCoupons();
+  }
+
+  // Navigasi
+  function openLoginPanitia() {
+    document.getElementById('participant-section').style.display = 'none';
+    document.getElementById('login-panitia-section').style.display = 'block';
+    document.getElementById('dashboard-panitia-section').style.display = 'none';
+  }
+
+  function backToHome() {
+    document.getElementById('participant-section').style.display = 'block';
+    document.getElementById('login-panitia-section').style.display = 'none';
+    document.getElementById('dashboard-panitia-section').style.display = 'none';
+    document.getElementById('panitiaPassword').value = "";
+    renderUserCoupons();
+  }
+
+  function verifyPassword() {
+    let pass = document.getElementById('panitiaPassword').value;
+    if(pass === "Aldipersija") {
+      document.getElementById('login-panitia-section').style.display = 'none';
+      document.getElementById('dashboard-panitia-section').style.display = 'block';
+      buildMasterGrid();
+    } else {
+      alert("Password salah! Akses ditolak.");
+    }
+  }
+
+  // Dashboard Panitia
+  function buildMasterGrid() {
+    const masterGrid = document.getElementById('masterGrid');
+    masterGrid.innerHTML = "";
+    
+    let calledNumbers = JSON.parse(localStorage.getItem('rt09_called_numbers')) || [];
+
+    for(let i = 1; i <= 99; i++) {
+      let div = document.createElement('div');
+      div.className = 'master-num';
+      div.innerText = i < 10 ? '0' + i : i;
+      div.dataset.num = i;
+
+      if(calledNumbers.includes(i)) {
+        div.classList.add('called');
+      }
+
+      div.addEventListener('click', function() {
+        let num = parseInt(this.dataset.num);
+        let stored = JSON.parse(localStorage.getItem('rt09_called_numbers')) || [];
         
-        let baitTitle = document.createElement("div");
-        baitTitle.className = "bait-title";
-        baitTitle.innerText = "Bait " + (index + 1);
-        baitBox.appendChild(baitTitle);
-
-        baitNums.forEach(num => {
-          let numTag = document.createElement("span");
-          numTag.className = "num-tag" + (drawnNumbers.includes(num) ? " out" : "");
-          numTag.innerText = num < 10 ? "0" + num : num;
-          baitBox.appendChild(numTag);
-        });
-
-        container.appendChild(baitBox);
+        if(this.classList.contains('called')) {
+          this.classList.remove('called');
+          stored = stored.filter(item => item !== num);
+        } else {
+          this.classList.add('called');
+          if(!stored.includes(num)) stored.push(num);
+        }
+        localStorage.setItem('rt09_called_numbers', JSON.stringify(stored));
       });
-    }
 
-    // Akses Halaman Panitia
-    function openPanitiaLogin() {
-      let pass = prompt("Masukkan Password Panitia:");
-      if (pass === PASSWORD_PANITIA) {
-        document.getElementById("adminModal").style.display = "flex";
-        renderPanitiaGrid();
-      } else if (pass !== null) {
-        alert("Password Salah!");
-      }
+      masterGrid.appendChild(div);
     }
+  }
 
-    function closePanitia() {
-      document.getElementById("adminModal").style.display = "none";
-      renderUserNumbers(); // Refresh angka peserta
+  function resetCalledNumbers() {
+    if(confirm("Yakin ingin mereset semua angka yang sudah keluar?")) {
+      localStorage.removeItem('rt09_called_numbers');
+      buildMasterGrid();
     }
+  }
+</script>
 
-    // Render Grid 1-99 Panitia
-    function renderPanitiaGrid() {
-      const grid = document.getElementById("panitiaGrid");
-      grid.innerHTML = "";
-
-      for (let i = 1; i <= 99; i++) {
-        let item = document.createElement("div");
-        item.className = "grid-item" + (drawnNumbers.includes(i) ? " green" : "");
-        item.innerText = i < 10 ? "0" + i : i;
-        item.onclick = function() { toggleNumber(i); };
-        grid.appendChild(item);
-      }
-    }
-
-    // Toggle Angka Keluar (Hijau)
-    function toggleNumber(num) {
-      if (drawnNumbers.includes(num)) {
-        drawnNumbers = drawnNumbers.filter(n => n !== num);
-      } else {
-        drawnNumbers.push(num);
-      }
-      localStorage.setItem("drawnNumbers", JSON.stringify(drawnNumbers));
-      renderPanitiaGrid();
-    }
-
-    // Reset Data Angka Keluar
-    function resetDrawnNumbers() {
-      if (confirm("Yakin ingin mereset semua angka yang sudah keluar?")) {
-        drawnNumbers = [];
-        localStorage.removeItem("drawnNumbers");
-        renderPanitiaGrid();
-      }
-    }
-  </script>
 </body>
 </html>
