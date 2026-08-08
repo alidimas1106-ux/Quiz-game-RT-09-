@@ -1,168 +1,371 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Security Alert</title>
+    <title>SISTEM VAR FUTSAL AI (FIREBASE)</title>
+    
+    <!-- SDK FIREBASE -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <!-- SDK MEDIAPIPE POSE (AI DETEKSI GERAKAN) -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+
     <style>
-        body { 
-            background-color: black; 
-            color: #00FF00; 
-            font-family: 'Courier New', Courier, monospace; 
-            padding: 30px; 
-            font-size: 18px; 
-            overflow: hidden;
-            user-select: none; 
-            margin: 0;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-start;
-        }
-        #warning {
-            color: red;
-            font-weight: bold;
-            font-size: 24px;
-            display: none;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #0f172a; color: #f8fafc; text-align: center; padding: 15px; padding-bottom: 80px; }
+        h1 { color: #38bdf8; margin-bottom: 10px; font-size: 20px; }
+        .card { background: #1e293b; border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .btn { color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 14px; margin-top: 8px; }
+        .btn-blue { background: #0284c7; } .btn-blue:active { background: #0369a1; }
+        .btn-green { background: #16a34a; } .btn-red { background: #dc2626; }
+        .btn-purple { background: #9333ea; } .btn-purple:active { background: #7e22ce; }
+        select, input { width: 100%; padding: 10px; border-radius: 6px; background: #0f172a; color: white; border: 1px solid #475569; margin-top: 5px; }
         
-        /* Lapisan transparan untuk memblokir semua interaksi/klik di layar */
-        #block-clicks {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            z-index: 9999;
-        }
-
-        /* Pesan awal sebelum layar disentuh */
-        #tap-to-start {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: black;
-            color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            font-size: 20px;
-            z-index: 10000;
-            cursor: pointer;
-            padding: 20px;
-        }
-
-        /* Animasi layar bergetar ekstrem */
-        @keyframes shake {
-            0% { transform: translate(2px, 2px) rotate(0deg); }
-            10% { transform: translate(-2px, -3px) rotate(-1deg); }
-            20% { transform: translate(-4px, 0px) rotate(1deg); }
-            30% { transform: translate(4px, 3px) rotate(0deg); }
-            40% { transform: translate(2px, -2px) rotate(2deg); }
-            50% { transform: translate(-2px, 3px) rotate(-2deg); }
-            60% { transform: translate(-4px, 2px) rotate(0deg); }
-            70% { transform: translate(4px, 2px) rotate(-1deg); }
-            80% { transform: translate(-2px, -2px) rotate(2deg); }
-            90% { transform: translate(2px, 3px) rotate(0deg); }
-            100% { transform: translate(2px, -3px) rotate(-1deg); }
-        }
-
-        .shaking {
-            animation: shake 0.3s infinite;
-            color: red;
-        }
+        .hidden { display: none !important; }
+        
+        /* Container Video & AI Canvas */
+        .video-container { position: relative; width: 100%; max-width: 640px; margin: 0 auto; background: #000; border-radius: 8px; overflow: hidden; }
+        video { width: 100%; display: block; }
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        
+        /* Alert AI */
+        #ai-alert { background: #991b1b; color: #fef2f2; padding: 10px; border-radius: 8px; font-weight: bold; display: none; margin-bottom: 10px; animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0.4; } }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .status-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: #0f172a; border-top: 1px solid #334155; padding: 10px; font-size: 12px; color: #94a3b8; }
     </style>
 </head>
 <body>
 
-    <!-- Tombol jebakan agar korban menyentuh layar, yang langsung mengaktifkan fullscreen & kunci layar -->
-    <div id="tap-to-start" onclick="startPrank()">
-        ⚠️ PERINGATAN SISTEM<br>Ketuk di sini untuk memulihkan perangkat!
+    <h1>⚽ VAR FUTSAL AI (FIREBASE)</h1>
+
+    <!-- LAYAR 1: PILIH PERAN -->
+    <div id="pilih-peran" class="card">
+        <h3>Pilih Peran Perangkat Ini:</h3>
+        <button class="btn btn-blue" onclick="setRole('cam')">📱 Kamera Lapangan (1 / 2 / 3)</button>
+        <button class="btn btn-green" onclick="setRole('referee')">📺 Layar Monitor Wasit</button>
+        <button class="btn btn-purple" onclick="openLoginController()">🎛️ Ruang Kontrol Operator (Protected)</button>
     </div>
 
-    <!-- Div penutup interaksi -->
-    <div id="block-clicks"></div>
+    <!-- MODAL LOGIN OPERATOR -->
+    <div id="modal-login" class="card hidden">
+        <h3>🔒 AKSES RUANG KONTROL</h3>
+        <p style="font-size:12px; color:#94a3b8; margin-top:5px;">Masukkan password untuk mengontrol VAR:</p>
+        <input type="password" id="pass-input" placeholder="Masukkan Password...">
+        <button class="btn btn-purple" onclick="loginController()">Masuk Ruang Kontrol</button>
+        <button class="btn btn-red" onclick="batalLogin()">Batal</button>
+    </div>
 
-    <div id="console"></div>
-    <div id="warning">
-        <br><br>
-        >>> PERINGATAN!! <<< <br>
-        >>> hack sukses <<< <br><br>
-        ke hack
+    <!-- LAYAR 2: KAMERA LAPANGAN -->
+    <div id="layar-cam" class="card hidden">
+        <h2>📱 KAMERA LAPANGAN</h2>
+        <select id="cam-id-select">
+            <option value="cam1">Kamera 1 (Center Line)</option>
+            <option value="cam2">Kamera 2 (Goal Area A)</option>
+            <option value="cam3">Kamera 3 (Goal Area B)</option>
+        </select>
+        <div class="video-container" style="margin-top: 10px;">
+            <video id="cam-preview" autoplay playsinline muted></video>
+        </div>
+        <button id="btn-stream" class="btn btn-green" onclick="toggleStream()">🟢 Mulai Live Stream (Kamera Belakang)</button>
+    </div>
+
+    <!-- LAYAR 3: MONITOR WASIT -->
+    <div id="layar-referee" class="card hidden">
+        <h2>📺 MONITOR WASIT</h2>
+        <div id="ai-alert">⚠️ DETEKSI AI: POTENSI HANDBALL / TANGAN ATAS</div>
+        
+        <div class="video-container">
+            <video id="referee-vid" autoplay playsinline muted controls crossorigin="anonymous"></video>
+            <canvas id="ai-canvas"></canvas>
+        </div>
+
+        <p style="font-size: 12px; margin-top: 8px;">Menonton: <span id="watching-status" style="color: #38bdf8; font-weight:bold;">CAM 1</span> | Status AI: <span id="ai-status-text" style="color:#ef4444; font-weight:bold;">OFF</span></p>
+        
+        <!-- TOMBOL KONTROL WASIT -->
+        <div class="card" style="margin-top:10px; padding:10px; background:#0f172a;">
+            <button id="btn-toggle-ai" class="btn btn-purple" onclick="toggleAiScan()">🤖 Mulai Scan AI (ON / OFF)</button>
+        </div>
+    </div>
+
+    <!-- LAYAR 4: RUANG KONTROL OPERATOR -->
+    <div id="layar-controller" class="card hidden">
+        <h2>🎛️ RUANG KONTROL OPERATOR</h2>
+        
+        <p style="text-align:left; font-size:13px; margin: 10px 0 5px 0;">1. Switch Kamera Monitor Wasit:</p>
+        <div class="grid-2">
+            <button class="btn btn-blue" onclick="switchCam('cam1')">CAM 1 (Center)</button>
+            <button class="btn btn-blue" onclick="switchCam('cam2')">CAM 2 (Goal A)</button>
+            <button class="btn btn-blue" style="grid-column: span 2;" onclick="switchCam('cam3')">CAM 3 (Goal B)</button>
+        </div>
+
+        <p style="text-align:left; font-size:13px; margin: 15px 0 5px 0;">2. Kecepatan Putar (Slow Motion):</p>
+        <div class="grid-2">
+            <button class="btn btn-green" onclick="changeSpeed(0.25)">0.25x Super Slow</button>
+            <button class="btn btn-green" onclick="changeSpeed(0.5)">0.5x Slow Motion</button>
+            <button class="btn btn-green" style="grid-column: span 2;" onclick="changeSpeed(1)">1.0x Normal Speed</button>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        Status Firebase: <span id="fb-status">Menghubungkan...</span>
     </div>
 
     <script>
-        const terminal = document.getElementById("console");
-        const warning = document.getElementById("warning");
-        const tapScreen = document.getElementById("tap-to-start");
+        // ==========================================
+        // FIREBASE CONFIG ASLI ANDA (SUDAH DIISI)
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyDziA3_jPIQrBJvpAD2R25j4v55imMPB6g",
+            authDomain: "var-ai-aldi.firebaseapp.com",
+            databaseURL: "https://var-ai-aldi-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "var-ai-aldi",
+            storageBucket: "var-ai-aldi.firebasestorage.app",
+            messagingSenderId: "601520003339",
+            appId: "1:601520003339:web:1b6f7ba171877e499a6a0e"
+        };
+        // ==========================================
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
         
-        const lines = [
-            "Menghubungkan ke sistem Anda...",
-            "Membobol firewall...",
-            "Akses root berhasil didapatkan.",
-            "Memindai hard drive...",
-            "Menemukan folder: 'phone hacked'",
-            "Mengunduh file file...",
-            "Menyiapkan untuk dikirim ke semua kontak WhatsApp...",
-            "Proses pengiriman dimulai: 10%...",
-            "Proses pengiriman: 45%...",
-            "Proses pengiriman: 89%...",
-            ">> KESALAHAN SISTEM TERDETEKSI! <<", 
-            "Tunggu sebentar..."
-        ];
+        let myRole = '';
+        let myCamId = '';
+        let isStreaming = false;
+        let isAiActive = false;
+        let peerConnection;
+        let localStream;
+        
+        const refereeVideo = document.getElementById('referee-vid');
+        const aiCanvas = document.getElementById('ai-canvas');
+        const canvasCtx = aiCanvas.getContext('2d');
+        const aiAlert = document.getElementById('ai-alert');
+        const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
-        let index = 0;
-
-        function startPrank() {
-            // Aktifkan mode layar penuh (fullscreen) agar browser tidak bisa ditutup dengan mudah sementara waktu
-            if (document.documentElement.requestFullscreen) {
-                document.documentElement.requestFullscreen();
-            } else if (document.documentElement.mozRequestFullScreen) { /* Firefox */
-                document.documentElement.mozRequestFullScreen();
-            } else if (document.documentElement.webkitRequestFullscreen) { /* Chrome, Safari & Opera */
-                document.documentElement.webkitRequestFullscreen();
-            } else if (document.documentElement.msRequestFullscreen) { /* IE/Edge */
-                document.documentElement.msRequestFullscreen();
-            }
-
-            // Sembunyikan tombol jebakan awal
-            tapScreen.style.display = "none";
-
-            // Mulai jalankan baris kode terminal
-            setTimeout(typeLine, 1000);
+        // --- PASSWORD & KONTROL ROLE ---
+        function openLoginController() {
+            document.getElementById('pilih-peran').classList.add('hidden');
+            document.getElementById('modal-login').classList.remove('hidden');
         }
 
-        function typeLine() {
-            if (index < lines.length) {
-                terminal.innerHTML += lines[index] + "<br><br>";
-                window.scrollTo(0, document.body.scrollHeight);
-                
-                if (index === 9) {
-                    document.body.classList.add("shaking");
-                }
+        function batalLogin() {
+            document.getElementById('modal-login').classList.add('hidden');
+            document.getElementById('pilih-peran').classList.remove('hidden');
+        }
 
-                index++;
-                
-                let delay = Math.floor(Math.random() * 1500) + 800; 
-                setTimeout(typeLine, delay);
+        function loginController() {
+            const pass = document.getElementById('pass-input').value;
+            if(pass === 'iyaspersib') {
+                document.getElementById('modal-login').classList.add('hidden');
+                setRole('controller');
             } else {
-                setTimeout(() => {
-                    document.body.classList.remove("shaking");
-                    document.body.style.color = "#00FF00";
-                    warning.style.display = "block";
+                alert('Password Salah! Akses Ditolak.');
+            }
+        }
+
+        function setRole(role) {
+            myRole = role;
+            document.getElementById('pilih-peran').classList.add('hidden');
+            document.getElementById('fb-status').innerText = 'Terhubung sebagai ' + role.toUpperCase();
+            
+            if(role === 'cam') {
+                document.getElementById('layar-cam').classList.remove('hidden');
+            } else if(role === 'referee') {
+                document.getElementById('layar-referee').classList.remove('hidden');
+                initRefereeListen();
+                initAiPoseDetection();
+            } else if(role === 'controller') {
+                document.getElementById('layar-controller').classList.remove('hidden');
+            }
+        }
+
+        // --- STREAMING KAMERA BELAKANG ---
+        async function toggleStream() {
+            const btn = document.getElementById('btn-stream');
+            myCamId = document.getElementById('cam-id-select').value;
+            
+            if(!isStreaming) {
+                try {
+                    const constraints = {
+                        video: { facingMode: { exact: "environment" }, width: 640, height: 480 },
+                        audio: false
+                    };
                     
-                    // Keluar dari fullscreen otomatis setelah prank selesai (opsional)
-                    if (document.exitFullscreen) {
-                        document.exitFullscreen();
+                    try {
+                        localStream = await navigator.mediaDevices.getUserMedia(constraints);
+                    } catch(err) {
+                        localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
                     }
 
-                    setTimeout(() => {
-                        alert("Data sudah terkumpul ke sistem");
-                    }, 1000);
-                }, 1500);
+                    document.getElementById('cam-preview').srcObject = localStream;
+                    btn.innerText = '🔴 Stop Stream';
+                    btn.classList.remove('btn-green'); btn.classList.add('btn-red');
+                    isStreaming = true;
+                    document.getElementById('cam-id-select').disabled = true;
+                    listenForRequests();
+                } catch(e) { 
+                    alert("Gagal mengakses kamera belakang. Pastikan izin telah diberikan."); 
+                }
+            } else {
+                localStream.getTracks().forEach(track => track.stop());
+                document.getElementById('cam-preview').srcObject = null;
+                btn.innerText = '🟢 Mulai Live Stream (Kamera Belakang)';
+                btn.classList.remove('btn-red'); btn.classList.add('btn-green');
+                isStreaming = false;
+                document.getElementById('cam-id-select').disabled = false;
+                db.ref(`calls/${myCamId}`).remove();
             }
         }
-        
-        document.addEventListener("contextmenu", (e) => e.preventDefault());
-    </script>
 
+        function listenForRequests() {
+            db.ref(`calls/${myCamId}`).on('value', async (snapshot) => {
+                const data = snapshot.val();
+                if (data && data.offer && !peerConnection) {
+                    peerConnection = new RTCPeerConnection(rtcConfig);
+                    localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+                    
+                    peerConnection.onicecandidate = (e) => {
+                        if (e.candidate) db.ref(`calls/${myCamId}/answerCandidates`).push(e.candidate.toJSON());
+                    };
+
+                    await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+                    const answer = await peerConnection.createAnswer();
+                    await peerConnection.setLocalDescription(answer);
+                    db.ref(`calls/${myCamId}/answer`).set({ type: answer.type, sdp: answer.sdp });
+
+                    db.ref(`calls/${myCamId}/offerCandidates`).on('child_added', (snapshot) => {
+                        peerConnection.addIceCandidate(new RTCIceCandidate(snapshot.val()));
+                    });
+                }
+            });
+        }
+
+        // --- PENERIMA SIGNAL MONITOR WASIT ---
+        function initRefereeListen() {
+            db.ref('app_state/active_cam').on('value', (snapshot) => {
+                const camId = snapshot.val() || 'cam1';
+                document.getElementById('watching-status').innerText = camId.toUpperCase();
+                startWatching(camId);
+            });
+
+            db.ref('app_state/speed').on('value', (snapshot) => {
+                refereeVideo.playbackRate = snapshot.val() || 1;
+            });
+        }
+
+        async function startWatching(camId) {
+            if(peerConnection) peerConnection.close();
+            peerConnection = new RTCPeerConnection(rtcConfig);
+            const remoteStream = new MediaStream();
+            refereeVideo.srcObject = remoteStream;
+
+            peerConnection.ontrack = (e) => { e.streams[0].getTracks().forEach(track => remoteStream.addTrack(track)); };
+            peerConnection.onicecandidate = (e) => { if(e.candidate) db.ref(`calls/${camId}/offerCandidates`).push(e.candidate.toJSON()); };
+
+            const offer = await peerConnection.createOffer();
+            await peerConnection.setLocalDescription(offer);
+            
+            const callRef = db.ref(`calls/${camId}`);
+            callRef.set({ offer: { type: offer.type, sdp: offer.sdp } });
+
+            callRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                if(peerConnection.currentRemoteDescription && data && data.answer) {
+                    peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+                }
+            });
+
+            callRef.child('answerCandidates').on('child_added', (snapshot) => {
+                peerConnection.addIceCandidate(new RTCIceCandidate(snapshot.val()));
+            });
+        }
+
+        // PERINTAH DARI OPERATOR
+        function switchCam(camId) { db.ref('app_state/active_cam').set(camId); }
+        function changeSpeed(speed) { db.ref('app_state/speed').set(speed); }
+
+        // --- SAKELAR & ANALISIS AI MEDIAPIPE ---
+        function toggleAiScan() {
+            isAiActive = !isAiActive;
+            const btn = document.getElementById('btn-toggle-ai');
+            const statusText = document.getElementById('ai-status-text');
+            
+            if(isAiActive) {
+                btn.innerText = "🛑 Matikan Scan AI";
+                btn.classList.remove('btn-purple'); btn.classList.add('btn-red');
+                statusText.innerText = "ON"; statusText.style.color = "#22c55e";
+            } else {
+                btn.innerText = "🤖 Mulai Scan AI";
+                btn.classList.remove('btn-red'); btn.classList.add('btn-purple');
+                statusText.innerText = "OFF"; statusText.style.color = "#ef4444";
+                canvasCtx.clearRect(0, 0, aiCanvas.width, aiCanvas.height);
+                aiAlert.style.display = 'none';
+            }
+        }
+
+        function initAiPoseDetection() {
+            const pose = new Pose({
+                locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`
+            });
+
+            pose.setOptions({
+                modelComplexity: 1,
+                smoothLandmarks: true,
+                minDetectionConfidence: 0.5,
+                minTrackingConfidence: 0.5
+            });
+
+            pose.onResults(onPoseResults);
+
+            async function processVideoFrame() {
+                if (isAiActive && !refereeVideo.paused && !refereeVideo.ended && refereeVideo.readyState >= 2) {
+                    aiCanvas.width = refereeVideo.videoWidth || 640;
+                    aiCanvas.height = refereeVideo.videoHeight || 480;
+                    await pose.send({ image: refereeVideo });
+                }
+                requestAnimationFrame(processVideoFrame);
+            }
+
+            refereeVideo.addEventListener('play', () => processVideoFrame());
+        }
+
+        function onPoseResults(results) {
+            if(!isAiActive) return;
+
+            canvasCtx.save();
+            canvasCtx.clearRect(0, 0, aiCanvas.width, aiCanvas.height);
+
+            if (results.poseLandmarks) {
+                const lm = results.poseLandmarks;
+
+                // DETEKSI HANDBALL (Tangan terangkat di atas hidung)
+                const leftWrist = lm[15], rightWrist = lm[16], nose = lm[0];
+                if ((leftWrist && leftWrist.y < nose.y) || (rightWrist && rightWrist.y < nose.y)) {
+                    aiAlert.style.display = 'block';
+                } else {
+                    aiAlert.style.display = 'none';
+                }
+
+                // Visualisasi titik sendi
+                [15, 16, 27, 28].forEach(idx => {
+                    if (lm[idx]) {
+                        const pt = lm[idx];
+                        canvasCtx.beginPath();
+                        canvasCtx.arc(pt.x * aiCanvas.width, pt.y * aiCanvas.height, 7, 0, 2 * Math.PI);
+                        canvasCtx.fillStyle = '#06b6d4';
+                        canvasCtx.fill();
+                        canvasCtx.lineWidth = 2;
+                        canvasCtx.strokeStyle = '#ffffff';
+                        canvasCtx.stroke();
+                    }
+                });
+            }
+            canvasCtx.restore();
+        }
+    </script>
 </body>
 </html>
